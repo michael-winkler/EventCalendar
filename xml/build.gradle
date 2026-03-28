@@ -42,7 +42,7 @@ publishing {
     publications {
         release(MavenPublication) {
             groupId = "com.nmd"
-            artifactId = "eventCalendar"
+            artifactId = "eventcalendar-xml"
             version = project.property("VERSION_NAME") as String
 
             pom {
