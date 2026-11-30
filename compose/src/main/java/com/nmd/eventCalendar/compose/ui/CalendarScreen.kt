@@ -44,12 +44,14 @@ import com.nmd.eventCalendar.compose.ui.controller.CalendarController
 import com.nmd.eventCalendar.compose.ui.controller.rememberCalendarController
 import com.nmd.eventCalendar.compose.ui.events.CalendarEventsStore
 import com.nmd.eventCalendar.compose.ui.events.PreviewCalendarEventsStore
+import com.nmd.eventCalendar.compose.ui.input.calendarKeys
+import com.nmd.eventCalendar.compose.ui.input.monthWheel
 import com.nmd.eventCalendar.compose.util.isPhoneLandscapeWindow
+import kotlin.time.Clock
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.todayIn
-import kotlin.time.Clock
 
 private val MonthHeaderWidthLandscape = 48.dp
 
@@ -116,8 +118,15 @@ internal fun CalendarScreen(
 
     val phoneLandscape = isPhoneLandscapeWindow()
 
+    // Page Up / Page Down / Home change the month while the focus is inside the calendar; a single
+    // week has no months to page through.
+    val keys =
+        if (calendarOptions.isCurrentWeekOnly) Modifier else Modifier.calendarKeys(calendarController)
+
     if (phoneLandscape) {
-        val rootModifier = modifier.calendarRoot(options = calendarOptions, isPhoneLandscape = true)
+        val rootModifier = modifier
+            .calendarRoot(options = calendarOptions, isPhoneLandscape = true)
+            .then(keys)
 
         Row(modifier = rootModifier) {
             if (calendarOptions.headerVisible) {
@@ -165,8 +174,9 @@ internal fun CalendarScreen(
             }
         }
     } else {
-        val rootModifier =
-            modifier.calendarRoot(options = calendarOptions, isPhoneLandscape = false)
+        val rootModifier = modifier
+            .calendarRoot(options = calendarOptions, isPhoneLandscape = false)
+            .then(keys)
 
         Column(modifier = rootModifier) {
             if (calendarOptions.headerVisible) {
@@ -238,8 +248,7 @@ private fun ColumnScope.CalendarPagerSection(
         WeekHeader(
             currentMonth = currentMonth,
             calendarOptions = calendarOptions,
-            calendarStyle = calendarStyle,
-            phoneLandscape = phoneLandscape
+            calendarStyle = calendarStyle
         )
 
         Column(
@@ -292,7 +301,9 @@ private fun MonthPager(
     phoneLandscape: Boolean
 ) {
     HorizontalPager(
-        modifier = modifier,
+        // The mouse wheel pages the months too, unless the weeks scroll vertically themselves.
+        modifier = if (calendarOptions.isCurrentWeekOnly) modifier
+        else modifier.monthWheel(calendarController, scrollsVertically = phoneLandscape),
         state = pagerState,
         pageSize = PageSize.Fill,
         beyondViewportPageCount = 0,

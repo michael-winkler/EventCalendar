@@ -1,15 +1,27 @@
 package com.nmd.eventCalendar.compose.ui.components
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInWindow
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.nmd.eventCalendar.compose.model.CalendarDay
 import com.nmd.eventCalendar.compose.model.Event
@@ -17,26 +29,34 @@ import com.nmd.eventCalendar.compose.model.WeekItemPosition
 import com.nmd.eventCalendar.compose.model.YearMonth
 import com.nmd.eventCalendar.compose.ui.config.CalendarOptions
 import com.nmd.eventCalendar.compose.ui.config.CalendarStyle
-import com.nmd.eventCalendar.compose.ui.config.CalendarWeekColumnWidth
+import com.nmd.eventCalendar.compose.ui.config.LocalCalendarScale
 import com.nmd.eventCalendar.compose.ui.config.calendarMonthGrid
 import com.nmd.eventCalendar.compose.ui.config.calendarRow
 import com.nmd.eventCalendar.compose.ui.config.defaultCalendarOptions
 import com.nmd.eventCalendar.compose.ui.config.defaultCalendarStyle
 import com.nmd.eventCalendar.compose.ui.shapes.rememberDayCornerShapes
 import com.nmd.eventCalendar.compose.util.EventSegment
+import com.nmd.eventCalendar.compose.util.LocalCalendarHinge
 import com.nmd.eventCalendar.compose.util.assignEventLanes
 import com.nmd.eventCalendar.compose.util.eventsInRange
 import com.nmd.eventCalendar.compose.util.generateMonthDays
 import com.nmd.eventCalendar.compose.util.isoWeekNumberOfRow
 import com.nmd.eventCalendar.compose.util.mergeAdjacentEvents
 import com.nmd.eventCalendar.compose.util.rememberToday
+import com.nmd.eventCalendar.compose.util.rowsAboveHinge
 import com.nmd.eventCalendar.compose.util.segmentsForWeek
+import kotlin.time.Clock
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.minus
 import kotlinx.datetime.plus
 import kotlinx.datetime.todayIn
-import kotlin.time.Clock
+
+/** A week row is never lower than this when the grid breaks at a foldable's hinge. */
+private val MinWeekRowHeight: Dp = 48.dp
+
+/** Test tag of the part of the month grid above a tabletop hinge. */
+internal const val HingeTopTestTag = "EventCalendar.HingeTop"
 
 /**
  * Renders a month grid view (6 weeks x 7 days) or a single week if restricted.
@@ -121,64 +141,99 @@ internal fun MonthView(
         innerRadius = 4.dp
     )
 
-    val weekRowWeight =
-        if (calendarOptions.calendarWeekVisible && !phoneLandscape) 7f else 1f
+    val weekColumnWidth = LocalCalendarScale.current.weekColumnWidth
 
-    Column(
-        modifier = Modifier.calendarMonthGrid(
-            options = calendarOptions,
-            isPhoneLandscape = phoneLandscape
-        )
-    ) {
-        weeks.forEachIndexed { weekIndex, week ->
-            val segments = weekSegments[weekIndex]
+    // A foldable half open like a laptop: the grid breaks between two weeks at the fold instead of
+    // running a week through it (see rowsAboveHinge). Not while the grid scrolls or shows one week.
+    // Held like a book, the day columns move to the fold instead (see dayColumnBounds in WeekRow).
+    val hinge = LocalCalendarHinge.current
+    val density = LocalDensity.current
+    var gridTop by remember { mutableFloatStateOf(0f) }
+    var gridHeight by remember { mutableFloatStateOf(0f) }
+    val rowsAbove =
+        if (phoneLandscape || calendarOptions.isCurrentWeekOnly) null
+        else rowsAboveHinge(hinge, gridTop, gridHeight, weeks.size, with(density) { MinWeekRowHeight.toPx() })
 
-            Row(
-                modifier = Modifier.calendarRow(
-                    columnScope = this,
-                    options = calendarOptions,
-                    isPhoneLandscape = phoneLandscape
-                ),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                if (calendarOptions.calendarWeekVisible) {
-                    val weekNumber = weekNumbers[weekIndex]
-                    val position = when {
-                        weeks.size == 1 -> WeekItemPosition.Middle
-                        weekIndex == 0 -> WeekItemPosition.Top
-                        weekIndex == weeks.lastIndex -> WeekItemPosition.Bottom
-                        else -> WeekItemPosition.Middle
-                    }
+    @Composable
+    fun ColumnScope.WeekLine(weekIndex: Int) {
+        val week = weeks[weekIndex]
+        val segments = weekSegments[weekIndex]
 
-                    WeekItem(
-                        modifier = Modifier
-                            .fillMaxHeight()
-                            .then(
-                                if (phoneLandscape) Modifier.width(CalendarWeekColumnWidth)
-                                else Modifier.weight(1f)
-                            ),
-                        weekNumber = weekNumber,
-                        position = position,
-                        calendarStyle = calendarStyle,
-                        isSingle = calendarOptions.isCurrentWeekOnly
-                    )
+        Row(
+            modifier = Modifier.calendarRow(
+                columnScope = this,
+                options = calendarOptions,
+                isPhoneLandscape = phoneLandscape
+            ),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            if (calendarOptions.calendarWeekVisible) {
+                val weekNumber = weekNumbers[weekIndex]
+                val position = when {
+                    weeks.size == 1 -> WeekItemPosition.Middle
+                    weekIndex == 0 -> WeekItemPosition.Top
+                    weekIndex == weeks.lastIndex -> WeekItemPosition.Bottom
+                    else -> WeekItemPosition.Middle
                 }
 
-                WeekRow(
+                WeekItem(
                     modifier = Modifier
                         .fillMaxHeight()
-                        .weight(weekRowWeight),
-                    week = week,
-                    segments = segments,
-                    weekIndex = weekIndex,
-                    lastWeekIndex = weeks.lastIndex,
-                    isSingleWeek = calendarOptions.isCurrentWeekOnly,
-                    visibleMonth = yearMonth,
-                    today = today,
+                        .width(weekColumnWidth),
+                    weekNumber = weekNumber,
+                    position = position,
                     calendarStyle = calendarStyle,
-                    cornerShapes = cornerShapes,
-                    onDaySelected = onDaySelected
+                    isSingle = calendarOptions.isCurrentWeekOnly
                 )
+            }
+
+            WeekRow(
+                modifier = Modifier
+                    .fillMaxHeight()
+                    .weight(1f),
+                week = week,
+                segments = segments,
+                weekIndex = weekIndex,
+                lastWeekIndex = weeks.lastIndex,
+                isSingleWeek = calendarOptions.isCurrentWeekOnly,
+                visibleMonth = yearMonth,
+                today = today,
+                calendarStyle = calendarStyle,
+                cornerShapes = cornerShapes,
+                onDaySelected = onDaySelected
+            )
+        }
+    }
+
+    Column(
+        modifier = Modifier
+            .calendarMonthGrid(
+                options = calendarOptions,
+                isPhoneLandscape = phoneLandscape
+            )
+            .onGloballyPositioned {
+                gridTop = it.positionInWindow().y
+                gridHeight = it.size.height.toFloat()
+            }
+    ) {
+        if (hinge == null || rowsAbove == null) {
+            weeks.indices.forEach { WeekLine(it) }
+        } else {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(with(density) { (hinge.start - gridTop).toDp() })
+                    .testTag(HingeTopTestTag)
+            ) {
+                (0 until rowsAbove).forEach { WeekLine(it) }
+            }
+            Spacer(Modifier.height(with(density) { (hinge.end - hinge.start).toDp() }))
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f)
+            ) {
+                (rowsAbove until weeks.size).forEach { WeekLine(it) }
             }
         }
     }

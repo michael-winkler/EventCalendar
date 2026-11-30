@@ -26,8 +26,10 @@ import androidx.compose.ui.unit.dp
 import com.nmd.eventCalendar.compose.model.MonthHeaderLayout
 import com.nmd.eventCalendar.compose.model.YearMonth
 import com.nmd.eventCalendar.compose.ui.config.CalendarStyle
+import com.nmd.eventCalendar.compose.ui.config.LocalCalendarScale
 import com.nmd.eventCalendar.compose.ui.config.defaultCalendarStyle
 import com.nmd.eventCalendar.compose.ui.icons.CalendarIcons
+import com.nmd.eventCalendar.compose.ui.input.handPointer
 import com.nmd.eventCalendar.compose.util.monthDisplayName
 import com.nmd.eventCalendar.compose.util.monthNavigationLabel
 import com.nmd.eventCalendar.compose.util.rememberToday
@@ -65,6 +67,29 @@ internal fun MonthHeader(
     }
 
     when (layout) {
+        // Large screens: the title at the start, both arrows together at the end, as calendar apps
+        // on tablets do; the arrows at the far edges would be a long way apart there.
+        MonthHeaderLayout.TopBar if LocalCalendarScale.current.large -> {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(56.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                MonthTitle(
+                    title = title,
+                    calendarStyle = calendarStyle,
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(start = 16.dp, top = 8.dp, bottom = 8.dp)
+                )
+                if (showNavigation) {
+                    MonthNavButton(isPrevious = true, onClick = onPreviousMonth, calendarStyle = calendarStyle)
+                    MonthNavButton(isPrevious = false, onClick = onNextMonth, calendarStyle = calendarStyle)
+                }
+            }
+        }
+
         MonthHeaderLayout.TopBar -> {
             Row(
                 modifier = Modifier
@@ -154,7 +179,7 @@ private fun MonthNavButton(
     onClick: () -> Unit,
     calendarStyle: CalendarStyle
 ) {
-    IconButton(onClick = onClick) {
+    IconButton(onClick = onClick, modifier = Modifier.handPointer()) {
         Icon(
             imageVector = if (isPrevious) CalendarIcons.ChevronLeft else CalendarIcons.ChevronRight,
             contentDescription = monthNavigationLabel(isPrevious),
@@ -180,7 +205,7 @@ private fun MonthTitle(
 ) {
     Text(
         text = title,
-        fontSize = calendarStyle.monthNameTextUnit,
+        fontSize = calendarStyle.monthNameTextUnit * LocalCalendarScale.current.textFactor,
         fontWeight = FontWeight.Bold,
         color = calendarStyle.monthNameTextColor,
         textAlign = textAlign,

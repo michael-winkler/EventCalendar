@@ -14,6 +14,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.nmd.eventCalendar.compose.model.WeekItemPosition
 import com.nmd.eventCalendar.compose.ui.config.CalendarStyle
+import com.nmd.eventCalendar.compose.ui.config.LocalCalendarScale
 import com.nmd.eventCalendar.compose.ui.config.defaultCalendarStyle
 import com.nmd.eventCalendar.compose.ui.shapes.WeekItemShapes
 
@@ -48,15 +49,20 @@ internal fun WeekItem(
     Box(
         modifier = modifier
             .fillMaxSize()
-            .padding(horizontal = 8.dp, vertical = 2.dp)
+            .padding(horizontal = 6.dp, vertical = 2.dp)
             .background(calendarStyle.weekItemBackgroundColor, shape),
-        contentAlignment = Alignment.Center
+        // The number sits on the line of the day numbers next to it, not in the middle of the row.
+        contentAlignment = Alignment.TopCenter
     ) {
+        val size = calendarStyle.textUnit * LocalCalendarScale.current.textFactor
         Text(
-            modifier = Modifier.testTag(WeekNumberTestTag),
+            modifier = Modifier
+                .padding(top = 4.dp)
+                .testTag(WeekNumberTestTag),
             text = weekNumber.toString(),
             color = calendarStyle.weekItemTextColor,
-            fontSize = calendarStyle.textUnit
+            fontSize = size,
+            lineHeight = size
         )
     }
 }

@@ -17,11 +17,12 @@ import androidx.compose.ui.unit.sp
 import com.nmd.eventCalendar.compose.model.CalendarDay
 import com.nmd.eventCalendar.compose.model.YearMonth
 import com.nmd.eventCalendar.compose.ui.config.CalendarStyle
+import com.nmd.eventCalendar.compose.ui.config.LocalCalendarScale
 import com.nmd.eventCalendar.compose.ui.config.defaultCalendarStyle
+import kotlin.time.Clock
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.todayIn
-import kotlin.time.Clock
 
 private val TodayBadgeShape = RoundedCornerShape(50)
 
@@ -77,8 +78,8 @@ internal fun DayNumberCell(
             text = calendarDay.date.day.toString(),
             color = textColor,
             fontStyle = style,
-            fontSize = calendarStyle.textUnit,
-            lineHeight = calendarStyle.textUnit
+            fontSize = calendarStyle.textUnit * LocalCalendarScale.current.textFactor,
+            lineHeight = calendarStyle.textUnit * LocalCalendarScale.current.textFactor
         )
     }
 }

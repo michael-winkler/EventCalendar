@@ -42,6 +42,7 @@ import androidx.compose.ui.unit.sp
 import com.nmd.eventCalendar.compose.model.Event
 import com.nmd.eventCalendar.compose.ui.config.CalendarStyle
 import com.nmd.eventCalendar.compose.ui.config.defaultCalendarStyle
+import com.nmd.eventCalendar.compose.ui.input.handPointer
 import com.nmd.eventCalendar.compose.util.allDayLabel
 import com.nmd.eventCalendar.compose.util.dayOfWeekShortName
 import com.nmd.eventCalendar.compose.util.initialTimeGridHour
@@ -64,6 +65,7 @@ import kotlinx.datetime.LocalDate
  * @param hourHeight Height of a single hour row.
  * @param onDaySelected Callback triggered when a day/background is selected.
  * @param onEventSelected Callback triggered when a specific event is selected.
+ * @param scrollBarVisible Whether a scroll bar shows while the hours scroll.
  */
 @Composable
 internal fun TimeGridView(
@@ -74,7 +76,8 @@ internal fun TimeGridView(
     calendarStyle: CalendarStyle = defaultCalendarStyle(),
     hourHeight: Dp = 64.dp,
     onDaySelected: (LocalDate) -> Unit = {},
-    onEventSelected: (Event) -> Unit = {}
+    onEventSelected: (Event) -> Unit = {},
+    scrollBarVisible: Boolean = false
 ) {
     val scrollState = rememberScrollState()
 
@@ -105,6 +108,7 @@ internal fun TimeGridView(
         Row(
             modifier = Modifier
                 .weight(1f)
+                .then(if (scrollBarVisible) Modifier.scrollBar(scrollState) else Modifier)
                 .verticalScroll(scrollState)
         ) {
             TimeLabelsColumn(hourHeight = hourHeight, calendarStyle = calendarStyle)
@@ -201,6 +205,7 @@ private fun AllDayRow(
                             .padding(1.dp)
                             .clip(RoundedCornerShape(4.dp))
                             .background(event.shapeColor)
+                            .handPointer()
                             .clickable { onEventSelected(event) }
                             .padding(horizontal = 4.dp, vertical = 1.dp),
                         text = event.name,
@@ -295,6 +300,7 @@ private fun DayTimeColumn(
         },
         modifier = modifier
             .fillMaxHeight()
+            .handPointer()
             .clickable { onDaySelected(date) }
             .drawBehind {
                 // Draw vertical line on the left
@@ -347,6 +353,7 @@ private fun TimeEventChip(
             .padding(1.dp)
             .clip(RoundedCornerShape(4.dp))
             .background(event.shapeColor)
+            .handPointer()
             .clickable { onClick() }
             .padding(4.dp)
     ) {

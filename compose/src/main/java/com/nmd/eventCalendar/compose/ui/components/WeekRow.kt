@@ -1,7 +1,12 @@
 package com.nmd.eventCalendar.compose.ui.components
 
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.indication
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -17,11 +22,17 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
@@ -34,16 +45,17 @@ import com.nmd.eventCalendar.compose.model.CalendarDay
 import com.nmd.eventCalendar.compose.model.DayCornerPosition
 import com.nmd.eventCalendar.compose.model.YearMonth
 import com.nmd.eventCalendar.compose.ui.config.CalendarStyle
+import com.nmd.eventCalendar.compose.ui.config.LocalCalendarScale
+import com.nmd.eventCalendar.compose.ui.input.handPointer
 import com.nmd.eventCalendar.compose.ui.shapes.DayCornerShapes
 import com.nmd.eventCalendar.compose.util.EventSegment
+import com.nmd.eventCalendar.compose.util.LocalCalendarHinge
 import com.nmd.eventCalendar.compose.util.dayCellLabel
+import com.nmd.eventCalendar.compose.util.dayColumnBounds
 import com.nmd.eventCalendar.compose.util.monthDisplayName
-import kotlinx.datetime.LocalDate
 import kotlin.math.roundToInt
+import kotlinx.datetime.LocalDate
 
-private val MinLaneHeight = 16.dp
-private val EventTextSize = 10.sp
-private val OverflowTextSize = 9.sp
 
 // Vertical room a lane needs around its single text line.
 private val LaneTextPadding = 4.dp
@@ -56,16 +68,24 @@ private val CellPadding = 2.dp
 
 private const val DaysPerWeek = 7
 
-/**
- * Integer pixel boundaries of the 7 day columns: [x0, x1, ... x7], with x0 = 0 and x7 = full width.
+/** No day column gets narrower than this when the columns move to a foldable's fold. */
+internal val MinFoldColumnWidth = 40.dp
+
+/** Width of the ring around the day cell that has the keyboard focus. */
+private val FocusRingWidth = 2.dp
+
+/** Test tag of every clickable day cell. */
+internal const val DayCellTestTag = "EventCalendar.DayCell"
+
+/*
+ * Integer pixel boundaries of the 7 day columns: [x0, x1, ... x7], with x0 = 0 and x7 = full width
+ * (dayColumnBounds; on a foldable held like a book one boundary lies on the fold).
  *
  * Both the day-cell backgrounds and the event bars are placed against these shared boundaries, so a
  * multi-day bar spanning columns a..b lines up pixel-exactly with cells a and b. (Using Compose
  * `weight` twice - once for the 7 equal cells, once for a wide multi-column bar - rounds the two
  * independently and drifts by a pixel or two.)
  */
-private fun columnBounds(totalWidthPx: Float): IntArray =
-    IntArray(DaysPerWeek + 1) { i -> (i * totalWidthPx / DaysPerWeek).roundToInt() }
 
 /**
  * Renders a full calendar week: the day-cell backgrounds, the day numbers, and the event lanes.
@@ -104,10 +124,19 @@ internal fun WeekRow(
     cornerShapes: DayCornerShapes,
     onDaySelected: (calendarDay: CalendarDay) -> Unit
 ) {
-    BoxWithConstraints(modifier = modifier.fillMaxSize()) {
+    val hinge = LocalCalendarHinge.current
+    var rowLeft by remember { mutableFloatStateOf(0f) }
+    BoxWithConstraints(
+        modifier = modifier
+            .fillMaxSize()
+            .onGloballyPositioned { rowLeft = it.positionInWindow().x }
+    ) {
         val density = LocalDensity.current
         val totalWidthPx = with(density) { maxWidth.toPx() }
-        val bounds = remember(totalWidthPx) { columnBounds(totalWidthPx) }
+        val minColumnPx = with(density) { MinFoldColumnWidth.toPx() }
+        val bounds = remember(totalWidthPx, hinge, rowLeft, minColumnPx) {
+            dayColumnBounds(totalWidthPx, hinge, rowLeft, minColumnPx)
+        }
 
         fun columnWidth(from: Int, to: Int) = with(density) { (bounds[to] - bounds[from]).toDp() }
 
@@ -127,15 +156,29 @@ internal fun WeekRow(
                 // The day number and event bars live in a separate, non-interactive layer, so the
                 // clickable cell has to carry its own label for screen readers (TalkBack).
                 val label = dayCellLabel(day, monthDisplayName(day.date.month))
+                val interaction = remember { MutableInteractionSource() }
+                val focused by interaction.collectIsFocusedAsState()
+                // The whole column is the touch target (the gaps between the cells included), so a
+                // day stays easy to hit in narrow windows; the ripple and the keyboard focus ring are
+                // drawn on the visible cell.
                 Box(
                     modifier = Modifier
                         .width(columnWidth(dayIndex, dayIndex + 1))
                         .fillMaxHeight()
+                        .handPointer()
+                        .clickable(interactionSource = interaction, indication = null) {
+                            onDaySelected(day)
+                        }
+                        .semantics { contentDescription = label }
+                        .testTag(DayCellTestTag)
                         .padding(CellPadding)
                         .background(calendarStyle.dayItemBackgroundColor, shape)
+                        .then(
+                            if (focused) Modifier.border(FocusRingWidth, calendarStyle.dayItemTextColor, shape)
+                            else Modifier
+                        )
                         .clip(shape)
-                        .clickable { onDaySelected(day) }
-                        .semantics { contentDescription = label }
+                        .indication(interaction, LocalIndication.current)
                 )
             }
         }
@@ -193,7 +236,8 @@ private fun EventLanes(
     BoxWithConstraints(modifier = modifier) {
         // The text scales with the user's font size, so the lane must grow with it (otherwise large
         // fonts clip the titles). At the default font scale this stays at MinLaneHeight.
-        val laneHeight = maxOf(MinLaneHeight, with(density) { EventTextSize.toDp() } + LaneTextPadding)
+        val scale = LocalCalendarScale.current
+        val laneHeight = maxOf(scale.minLaneHeight, with(density) { scale.eventText.toDp() } + LaneTextPadding)
         val laneStride = laneHeight + LaneSpacing
         val maxLanes = ((maxHeight + LaneSpacing).value / laneStride.value).toInt().coerceAtLeast(0)
         if (maxLanes == 0) return@BoxWithConstraints
@@ -319,8 +363,8 @@ private fun EventBar(
                 .padding(horizontal = 4.dp),
             text = segment.event.name,
             color = segment.event.effectiveTextColor,
-            fontSize = EventTextSize,
-            lineHeight = EventTextSize,
+            fontSize = LocalCalendarScale.current.eventText,
+            lineHeight = LocalCalendarScale.current.eventText,
             maxLines = 1,
             softWrap = false,
             overflow = TextOverflow.Ellipsis
@@ -360,8 +404,8 @@ private fun OverflowRow(
                     Text(
                         text = "+$count",
                         color = calendarStyle.dayItemTextColor,
-                        fontSize = OverflowTextSize,
-                        lineHeight = OverflowTextSize,
+                        fontSize = LocalCalendarScale.current.overflowText,
+                        lineHeight = LocalCalendarScale.current.overflowText,
                         maxLines = 1,
                         overflow = TextOverflow.Clip
                     )

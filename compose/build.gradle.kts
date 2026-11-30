@@ -76,6 +76,8 @@ dependencies {
     api(libs.androidx.lifecycle.viewmodel.compose)
     api(libs.kotlinx.datetime)
     api(libs.kotlinx.serialization.json)
+    // Hinge position of foldables, so the month grid can break at the fold (see CalendarHinge).
+    implementation(libs.androidx.window)
 
     debugImplementation(libs.androidx.compose.ui.tooling)
 

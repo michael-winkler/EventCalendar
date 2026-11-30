@@ -1,6 +1,7 @@
 package com.nmd.eventCalendar.compose
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -11,15 +12,21 @@ import com.nmd.eventCalendar.compose.model.YearMonth
 import com.nmd.eventCalendar.compose.ui.CalendarScreen
 import com.nmd.eventCalendar.compose.ui.config.CalendarOptions
 import com.nmd.eventCalendar.compose.ui.config.CalendarStyle
+import com.nmd.eventCalendar.compose.ui.config.CompactCalendarScale
+import com.nmd.eventCalendar.compose.ui.config.LargeCalendarScale
+import com.nmd.eventCalendar.compose.ui.config.LocalCalendarScale
 import com.nmd.eventCalendar.compose.ui.config.defaultCalendarOptions
 import com.nmd.eventCalendar.compose.ui.config.defaultCalendarStyle
 import com.nmd.eventCalendar.compose.ui.controller.CalendarController
 import com.nmd.eventCalendar.compose.ui.controller.rememberCalendarController
 import com.nmd.eventCalendar.compose.ui.events.CalendarEventsStore
 import com.nmd.eventCalendar.compose.ui.events.PreviewCalendarEventsStore
+import com.nmd.eventCalendar.compose.util.LocalCalendarHinge
+import com.nmd.eventCalendar.compose.util.isTabletWindow
+import com.nmd.eventCalendar.compose.util.rememberCalendarHinge
+import kotlin.time.Clock
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.todayIn
-import kotlin.time.Clock
 
 /**
  * The main entry point for the Event Calendar Compose library.
@@ -51,15 +58,22 @@ fun EventCalendarCompose(
     onDaySelected: (calendarDay: CalendarDay) -> Unit,
     onMonthChange: (YearMonth) -> Unit
 ) {
-    CalendarScreen(
-        modifier = modifier,
-        calendarStyle = calendarStyle,
-        calendarOptions = calendarOptions,
-        calendarController = calendarController,
-        calendarEventsStore = calendarEventsStore,
-        onDaySelected = onDaySelected,
-        onMonthChange = onMonthChange
-    )
+    // A foldable half open like a laptop: the month grid breaks at its fold (see MonthView).
+    // Tablets and unfolded foldables get the larger sizes of CalendarScale.
+    CompositionLocalProvider(
+        LocalCalendarHinge provides rememberCalendarHinge(),
+        LocalCalendarScale provides if (isTabletWindow()) LargeCalendarScale else CompactCalendarScale
+    ) {
+        CalendarScreen(
+            modifier = modifier,
+            calendarStyle = calendarStyle,
+            calendarOptions = calendarOptions,
+            calendarController = calendarController,
+            calendarEventsStore = calendarEventsStore,
+            onDaySelected = onDaySelected,
+            onMonthChange = onMonthChange
+        )
+    }
 }
 
 @Preview(showBackground = true)

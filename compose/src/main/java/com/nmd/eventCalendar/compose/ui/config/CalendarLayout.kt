@@ -10,17 +10,13 @@ import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.nmd.eventCalendar.compose.ui.components.scrollBar
 
 /**
  * Standard height for a calendar week row when in a fixed-height mode
  * (e.g., phone landscape or single week view).
  */
 internal val CalendarRowHeight = 90.dp
-
-/**
- * Standard width for the week number column in landscape mode.
- */
-internal val CalendarWeekColumnWidth = 48.dp
 
 /**
  * Determines the root modifier for the calendar screen based on the display mode.
@@ -103,6 +99,6 @@ internal fun Modifier.calendarBody(
         this@calendarBody
             .fillMaxWidth()
             .then(if (isPhoneLandscape) Modifier.fillMaxHeight() else Modifier.weight(1f))
-            .then(if (isPhoneLandscape) Modifier.verticalScroll(scrollState) else Modifier)
+            .then(if (isPhoneLandscape) Modifier.then(if (options.scrollBarVisible) Modifier.scrollBar(scrollState) else Modifier).verticalScroll(scrollState) else Modifier)
     }
 }

@@ -80,7 +80,8 @@ fun EventCalendarWeekTime(
         allDayEventsByDate = allDayEventsByDate,
         calendarStyle = calendarStyle,
         onDaySelected = onDaySelected,
-        onEventSelected = onEventSelected
+        onEventSelected = onEventSelected,
+        scrollBarVisible = calendarOptions.scrollBarVisible
     )
 }
 

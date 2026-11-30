@@ -32,6 +32,9 @@ import kotlinx.datetime.LocalDate
  * view. Timed events and events that already declare an explicit [Event.endDate] are never merged.
  * Set to false to render every event on its own day. See
  * [com.nmd.eventCalendar.compose.util.mergeAdjacentEvents] for the exact rules.
+ * @property scrollBarVisible If true, a slim scroll bar shows at the trailing edge while the hours of
+ * the time grid or the weeks of the phone-landscape month grid scroll, and fades out shortly after.
+ * Off by default.
  */
 @Immutable
 data class CalendarOptions(
@@ -43,7 +46,8 @@ data class CalendarOptions(
     val openEndedWindowMonths: Int,
     val isCurrentWeekOnly: Boolean = false,
     val noOfVisibleDays: Int = 7,
-    val mergeAdjacentEvents: Boolean = true
+    val mergeAdjacentEvents: Boolean = true,
+    val scrollBarVisible: Boolean = false
 )
 
 /**
