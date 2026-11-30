@@ -259,9 +259,10 @@ fun Screen(
         containerColor = containerColor
     ) { paddingValues ->
         val layoutDirection = LocalLayoutDirection.current
+        // A small margin at both sides, so the grid never runs into the screen edge.
         val contentModifier = Modifier.padding(
-            start = paddingValues.calculateStartPadding(layoutDirection),
-            end = paddingValues.calculateEndPadding(layoutDirection),
+            start = paddingValues.calculateStartPadding(layoutDirection) + 8.dp,
+            end = paddingValues.calculateEndPadding(layoutDirection) + 8.dp,
             top = paddingValues.calculateTopPadding(),
             bottom = paddingValues.calculateBottomPadding() + 8.dp
         )
