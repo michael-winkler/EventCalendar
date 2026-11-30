@@ -4,7 +4,7 @@
 [![Last commit](https://img.shields.io/github/last-commit/michael-winkler/EventCalendar?style=flat)](https://github.com/michael-winkler/EventCalendar/commits)
 ![GitHub all releases](https://img.shields.io/github/downloads/michael-winkler/EventCalendar/total)
 [![API XML](https://img.shields.io/badge/API_XML-23%2B-orange.svg?style=flat)](https://android-arsenal.com/api?level=23)
-[![API Compose](https://img.shields.io/badge/API_Compose-23%2B-orange.svg?style=flat)](https://android-arsenal.com/api?level=23)
+[![API Compose](https://img.shields.io/badge/API_Compose-24%2B-orange.svg?style=flat)](https://android-arsenal.com/api?level=24)
 [![License Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg?style=true)](http://www.apache.org/licenses/LICENSE-2.0)
 
 A powerful and highly customizable **Event Calendar Library** for Android. Whether you are using the classic **XML/View System** or the modern **Jetpack Compose**, this library provides a smooth, Material 3 inspired calendar experience.
