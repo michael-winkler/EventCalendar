@@ -6,10 +6,17 @@ horizontal paging.
 
 ---
 
-## 📸 Screenshot
+## 📸 Screenshots
 
 <p align="center">
   <img src="../images/Screenshot_compose.png" height="500px">
+</p>
+<p align="center">
+  <img src="../images/Screenshot_compose_tablet.png" height="320px"> &nbsp;&nbsp;
+  <img src="../images/Screenshot_compose_foldable.png" height="320px">
+</p>
+<p align="center">
+  <i>Phone, tablet (landscape) and unfolded foldable</i>
 </p>
 
 ---
@@ -49,6 +56,7 @@ dependencies {
 - **Min SDK:** 24
 - **Kotlin:** 2.0+
 - **kotlinx-datetime:** 0.6.0+
+- **androidx.window:** 1.5.1 (included; reads the fold of foldables)
 - **Jetpack Compose:** 1.7.0+
 - **Material3:** 1.2.0+
 - **Localization:** Supports English, German, Czech, and Polish.
@@ -284,6 +292,9 @@ Configure the behavior of the calendar:
 - `mergeAdjacentEvents`: If `true` (default), separate single-day, all-day events of the same type on
   consecutive days are merged into one continuous multi-day bar (see
   [Multi-Day Events](#multi-day-events)).
+- `scrollBarVisible`: If `true`, a slim scroll bar shows at the trailing edge while the hours of
+  `EventCalendarWeekTime` or the weeks of the phone-landscape month grid scroll, and fades out
+  shortly after. Default `false`.
 
 ### 🎨 CalendarStyle
 
@@ -293,6 +304,35 @@ Customize colors, text sizes, and shapes:
 - `dayItemBackgroundColor`
 - `currentDayTextColor`
 - and more...
+
+---
+
+## Large Screens, Keyboard & Mouse
+
+The month calendar follows Android's
+[large-screen app quality guidelines](https://developer.android.com/docs/quality-guidelines/large-screen-app-quality)
+without any setup:
+
+- **Every window size:** The layout follows the window, not the device, so split screen and freely
+  resized windows work too. Phones use a compact grid (portrait) or a scrolling grid with a side
+  header (landscape).
+- **Tablets and unfolded foldables** (both window sides at least 600 dp): larger day numbers, event
+  bars and month title, the month title at the start with both arrows together at the end, and a
+  slim calendar-week column whose numbers sit on the line of the day numbers.
+- **Foldables, half open:** Lying like a laptop (horizontal fold), the grid breaks between two
+  weeks exactly at the fold. Held like a book (vertical fold), the day-column boundary nearest the
+  fold moves onto it, so no day lies across the crease. The weekday labels follow the same columns.
+- **Keyboard:** Tab reaches the days, the arrow keys move between them (with a clear focus ring),
+  Enter selects a day. While the focus is in the calendar, **Page Up / Page Down** change the month
+  and **Home** returns to the current month.
+- **Mouse & trackpad:** Hand pointer and hover highlight over days, events and the month arrows;
+  the **mouse wheel** pages one month per notch (a horizontal trackpad swipe pages as before; in
+  phone landscape the wheel scrolls the weeks).
+- **Touch targets:** The whole day column is the touch target, gaps between the cells included.
+- **Scroll bar:** Optional, see `CalendarOptions.scrollBarVisible`.
+
+> The fold is read with `androidx.window` (`WindowInfoTracker`) from the activity the calendar is
+> shown in; outside an activity (previews, tests) the calendar simply ignores folds.
 
 ---
 
@@ -306,6 +346,8 @@ Customize colors, text sizes, and shapes:
   handling.
 - **Dynamic Events:** Cells automatically stack multiple events into aligned lanes; events that do
   not fit are collapsed into a per-day “+N” indicator.
+- **Large Screens:** Adapts to phones, tablets and foldables (half open included), with keyboard
+  and mouse support (see [Large Screens, Keyboard & Mouse](#large-screens-keyboard--mouse)).
 - **Theming:** Full support for Material 3 and Dark Mode.
 - **Lightweight:** Minimal dependencies, focused on performance.
 - **Fast from the first frame:** Ships a Baseline Profile, so the calendar's hot paths are

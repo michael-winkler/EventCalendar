@@ -20,6 +20,13 @@ A powerful and highly customizable **Event Calendar Library** for Android. Wheth
 <p align="center">
   <i>Left: Jetpack Compose Module | Right: XML / View System Module</i>
 </p>
+<p align="center">
+  <img src="images/Screenshot_compose_tablet.png" height="300px"> &nbsp;&nbsp;
+  <img src="images/Screenshot_compose_foldable.png" height="300px">
+</p>
+<p align="center">
+  <i>Compose on a tablet (landscape) and an unfolded foldable</i>
+</p>
 
 ---
 
@@ -33,6 +40,7 @@ Choose the module that fits your project:
 - **Min SDK: 24**
 - Supports horizontal paging.
 - Continuous **multi-day events** (week-overlapping, with optional auto-merge).
+- Made for **phones, tablets and foldables** (half open too), with **keyboard and mouse** support.
 - Custom `CalendarController` and `CalendarEventsStore`.
 - **[Read Compose Documentation →](./compose/README.md)**
 
