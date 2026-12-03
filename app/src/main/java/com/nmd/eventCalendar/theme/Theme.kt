@@ -3,7 +3,6 @@ package com.nmd.eventCalendar.theme
 import android.os.Build
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.material.ripple.RippleAlpha
 import androidx.compose.material3.LocalRippleConfiguration
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RippleConfiguration
@@ -44,18 +43,10 @@ fun AppTheme(
     // Resolve ripple color and alpha values for the current theme
     val rippleColorAndAlpha = rippleColorForThemeDefault(darkTheme)
 
-    // Global ripple configuration for Material components (e.g., Buttons, Cards)
-    // This overrides M3 ripple defaults by applying our own color and alpha settings.
+    // Global ripple configuration for Material components (e.g., Buttons, Cards): our ripple color.
+    // The per-state alphas are Material 3's own (a custom RippleAlpha is deprecated).
     val appRippleConfiguration = remember(darkTheme) {
-        RippleConfiguration(
-            color = rippleColorAndAlpha.first,
-            rippleAlpha = RippleAlpha(
-                pressedAlpha = rippleColorAndAlpha.second,
-                focusedAlpha = rippleColorAndAlpha.second,
-                draggedAlpha = rippleColorAndAlpha.second,
-                hoveredAlpha = rippleColorAndAlpha.second
-            )
-        )
+        RippleConfiguration(color = rippleColorAndAlpha.first)
     }
 
     // Global ripple indication for Foundation clickables (Modifier.clickable)
