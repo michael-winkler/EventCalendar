@@ -26,6 +26,9 @@ import kotlinx.datetime.todayIn
 
 private val TodayBadgeShape = RoundedCornerShape(50)
 
+/** Space above and below a day number, inside its "today" badge. */
+internal val DayNumberVerticalPadding = 2.dp
+
 /**
  * Renders the day-of-month number (with a "today" badge when applicable) for a single day column.
  *
@@ -74,7 +77,7 @@ internal fun DayNumberCell(
                         Modifier
                     }
                 )
-                .padding(horizontal = 8.dp, vertical = 2.dp),
+                .padding(horizontal = 8.dp, vertical = DayNumberVerticalPadding),
             text = calendarDay.date.day.toString(),
             color = textColor,
             fontStyle = style,

@@ -1,5 +1,6 @@
 package com.nmd.eventCalendar.compose.ui.components
 
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -8,7 +9,9 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
@@ -20,6 +23,8 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -28,13 +33,16 @@ import com.nmd.eventCalendar.compose.model.Event
 import com.nmd.eventCalendar.compose.model.WeekItemPosition
 import com.nmd.eventCalendar.compose.model.YearMonth
 import com.nmd.eventCalendar.compose.ui.config.CalendarOptions
+import com.nmd.eventCalendar.compose.ui.config.CalendarScale
 import com.nmd.eventCalendar.compose.ui.config.CalendarStyle
+import com.nmd.eventCalendar.compose.ui.config.CompactCalendarScale
 import com.nmd.eventCalendar.compose.ui.config.LocalCalendarScale
 import com.nmd.eventCalendar.compose.ui.config.calendarMonthGrid
 import com.nmd.eventCalendar.compose.ui.config.calendarRow
 import com.nmd.eventCalendar.compose.ui.config.defaultCalendarOptions
 import com.nmd.eventCalendar.compose.ui.config.defaultCalendarStyle
 import com.nmd.eventCalendar.compose.ui.shapes.rememberDayCornerShapes
+import com.nmd.eventCalendar.compose.util.CalendarHinge
 import com.nmd.eventCalendar.compose.util.EventSegment
 import com.nmd.eventCalendar.compose.util.LocalCalendarHinge
 import com.nmd.eventCalendar.compose.util.assignEventLanes
@@ -205,7 +213,11 @@ internal fun MonthView(
         }
     }
 
-    Column(
+    val scale = LocalCalendarScale.current
+    val textMeasurer = rememberTextMeasurer()
+    val textStyle = LocalTextStyle.current
+
+    BoxWithConstraints(
         modifier = Modifier
             .calendarMonthGrid(
                 options = calendarOptions,
@@ -216,8 +228,64 @@ internal fun MonthView(
                 gridHeight = it.size.height.toFloat()
             }
     ) {
+        // The large scale only where it costs no event bar: its taller day numbers and bars leave a
+        // short week row (a small tablet in landscape, under an app bar) room for a single line, and
+        // a week with two lanes then showed nothing but "+N". Such a month keeps the compact sizes in
+        // its grid; the calendar-week column keeps its width so the head above still lines up.
+        val gridScale = remember(scale, weekSegments, maxHeight, calendarStyle.textUnit, textStyle, density) {
+            val fixedRows = phoneLandscape || calendarOptions.isCurrentWeekOnly
+            if (!scale.large || fixedRows || maxHeight == Dp.Infinity || weeks.isEmpty()) return@remember scale
+            val compact = CompactCalendarScale.copy(weekColumnWidth = scale.weekColumnWidth)
+            val rowHeight = maxHeight / weeks.size
+            fun dayLine(of: CalendarScale): Dp {
+                val size = calendarStyle.textUnit * of.textFactor
+                val measured = textMeasurer.measure("30", textStyle.merge(TextStyle(fontSize = size, lineHeight = size)))
+                return with(density) { measured.size.height.toDp() } + DayNumberVerticalPadding * 2
+            }
+            val largeLine = dayLine(scale)
+            val compactLine = dayLine(compact)
+            val costsBars = weekSegments.any { segments ->
+                val needed = segments.map { it.lane }.distinct().size
+                needed > 0 &&
+                    fitWeekRow(rowHeight, largeLine, needed, scale, density).bars(needed) <
+                    fitWeekRow(rowHeight, compactLine, needed, compact, density).bars(needed)
+            }
+            if (costsBars) compact else scale
+        }
+
+        CompositionLocalProvider(LocalCalendarScale provides gridScale) {
+            MonthGrid(
+                fillsHeight = !(phoneLandscape || calendarOptions.isCurrentWeekOnly),
+                weekCount = weeks.size,
+                hinge = hinge,
+                rowsAbove = rowsAbove,
+                gridTop = gridTop,
+                weekLine = { WeekLine(it) }
+            )
+        }
+    }
+}
+
+/**
+ * The week rows of [MonthView], broken at a tabletop hinge when [rowsAbove] says so.
+ */
+@Composable
+private fun MonthGrid(
+    fillsHeight: Boolean,
+    weekCount: Int,
+    hinge: CalendarHinge?,
+    rowsAbove: Int?,
+    gridTop: Float,
+    weekLine: @Composable ColumnScope.(Int) -> Unit
+) {
+    val density = LocalDensity.current
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .then(if (fillsHeight) Modifier.fillMaxHeight() else Modifier)
+    ) {
         if (hinge == null || rowsAbove == null) {
-            weeks.indices.forEach { WeekLine(it) }
+            (0 until weekCount).forEach { weekLine(it) }
         } else {
             Column(
                 modifier = Modifier
@@ -225,7 +293,7 @@ internal fun MonthView(
                     .height(with(density) { (hinge.start - gridTop).toDp() })
                     .testTag(HingeTopTestTag)
             ) {
-                (0 until rowsAbove).forEach { WeekLine(it) }
+                (0 until rowsAbove).forEach { weekLine(it) }
             }
             Spacer(Modifier.height(with(density) { (hinge.end - hinge.start).toDp() }))
             Column(
@@ -233,7 +301,7 @@ internal fun MonthView(
                     .fillMaxWidth()
                     .weight(1f)
             ) {
-                (rowsAbove until weeks.size).forEach { WeekLine(it) }
+                (rowsAbove until weekCount).forEach { weekLine(it) }
             }
         }
     }

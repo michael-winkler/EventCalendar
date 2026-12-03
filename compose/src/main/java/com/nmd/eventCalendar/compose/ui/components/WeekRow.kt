@@ -39,19 +39,24 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.nmd.eventCalendar.compose.model.CalendarDay
 import com.nmd.eventCalendar.compose.model.DayCornerPosition
 import com.nmd.eventCalendar.compose.model.YearMonth
+import com.nmd.eventCalendar.compose.ui.config.CalendarScale
 import com.nmd.eventCalendar.compose.ui.config.CalendarStyle
+import com.nmd.eventCalendar.compose.ui.config.CompactCalendarScale
 import com.nmd.eventCalendar.compose.ui.config.LocalCalendarScale
 import com.nmd.eventCalendar.compose.ui.input.handPointer
 import com.nmd.eventCalendar.compose.ui.shapes.DayCornerShapes
 import com.nmd.eventCalendar.compose.util.EventSegment
+import com.nmd.eventCalendar.compose.util.LaneFit
 import com.nmd.eventCalendar.compose.util.LocalCalendarHinge
 import com.nmd.eventCalendar.compose.util.dayCellLabel
 import com.nmd.eventCalendar.compose.util.dayColumnBounds
+import com.nmd.eventCalendar.compose.util.fitLanes
 import com.nmd.eventCalendar.compose.util.monthDisplayName
 import kotlin.math.roundToInt
 import kotlinx.datetime.LocalDate
@@ -67,6 +72,10 @@ private val EventBarShapeRadius = 6.dp
 private val CellPadding = 2.dp
 
 private const val DaysPerWeek = 7
+
+// Space above and below a week row's content, and between its day numbers and its event lanes.
+private val RowContentPadding = 4.dp
+private val LaneTopPadding = 4.dp
 
 /** No day column gets narrower than this when the columns move to a foldable's fold. */
 internal val MinFoldColumnWidth = 40.dp
@@ -188,7 +197,7 @@ internal fun WeekRow(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(vertical = 4.dp)
+                .padding(vertical = RowContentPadding)
         ) {
             Row(modifier = Modifier.fillMaxWidth()) {
                 week.forEachIndexed { dayIndex, day ->
@@ -206,7 +215,7 @@ internal fun WeekRow(
                 modifier = Modifier
                     .fillMaxWidth()
                     .weight(1f)
-                    .padding(top = 4.dp),
+                    .padding(top = LaneTopPadding),
                 segments = segments,
                 bounds = bounds,
                 density = density,
@@ -237,10 +246,6 @@ private fun EventLanes(
         // The text scales with the user's font size, so the lane must grow with it (otherwise large
         // fonts clip the titles). At the default font scale this stays at MinLaneHeight.
         val scale = LocalCalendarScale.current
-        val laneHeight = maxOf(scale.minLaneHeight, with(density) { scale.eventText.toDp() } + LaneTextPadding)
-        val laneStride = laneHeight + LaneSpacing
-        val maxLanes = ((maxHeight + LaneSpacing).value / laneStride.value).toInt().coerceAtLeast(0)
-        if (maxLanes == 0) return@BoxWithConstraints
 
         // Lanes are assigned globally (so a bar keeps its row across weeks). For the visible-row /
         // overflow budget we only look at the lanes actually present in THIS week and compact them
@@ -248,6 +253,16 @@ private fun EventLanes(
         // collapse into "+N" even in a week where it is the only event.
         val presentLanes = remember(segments) { segments.map { it.lane }.distinct().sorted() }
         val neededLanes = presentLanes.size
+
+        // The taller bars of the large scale must not cost a bar: a short row falls back to the
+        // compact height, or to the height that just holds the compact text (see fitLanes).
+        val fit = fitLanes(maxHeight, neededLanes, scale, density)
+        val laneHeight = fit.laneHeight.dp
+        val eventText = if (fit.compactText) CompactCalendarScale.eventText else scale.eventText
+        val overflowText = if (fit.compactText) CompactCalendarScale.overflowText else scale.overflowText
+        val maxLanes = fit.lanes
+        if (maxLanes == 0) return@BoxWithConstraints
+
         val overflow = neededLanes > maxLanes
         // Always keep a row for the "+N" indicator when not everything fits - even if that leaves no
         // room for a bar (e.g. landscape or a large font), so hidden events never vanish silently.
@@ -278,7 +293,8 @@ private fun EventLanes(
                     segments = rowSegments,
                     bounds = bounds,
                     density = density,
-                    laneHeight = laneHeight
+                    laneHeight = laneHeight,
+                    eventText = eventText
                 )
             }
             if (reserveOverflowRow) {
@@ -287,12 +303,33 @@ private fun EventLanes(
                     bounds = bounds,
                     density = density,
                     laneHeight = laneHeight,
+                    overflowText = overflowText,
                     calendarStyle = calendarStyle
                 )
             }
         }
     }
 }
+
+/** [fitLanes] for the lanes of a week row, [available] dp high, in [scale]. */
+private fun fitLanes(available: Dp, needed: Int, scale: CalendarScale, density: Density): LaneFit {
+    fun textLane(text: TextUnit): Dp = with(density) { text.toDp() } + LaneTextPadding
+    return fitLanes(
+        available = available.value,
+        needed = needed,
+        spacing = LaneSpacing.value,
+        preferred = maxOf(scale.minLaneHeight, textLane(scale.eventText)).value,
+        compact = maxOf(CompactCalendarScale.minLaneHeight, textLane(CompactCalendarScale.eventText)).value,
+        tight = textLane(CompactCalendarScale.eventText).value
+    )
+}
+
+/**
+ * What the lanes of a week row [rowHeight] dp high show in [scale], below a day-number line of
+ * [dayLineHeight] (the layout of [WeekRow]).
+ */
+internal fun fitWeekRow(rowHeight: Dp, dayLineHeight: Dp, needed: Int, scale: CalendarScale, density: Density): LaneFit =
+    fitLanes(rowHeight - RowContentPadding * 2 - dayLineHeight - LaneTopPadding, needed, scale, density)
 
 /**
  * Renders a single lane: each event segment is placed against the shared [bounds] so it lines up
@@ -303,7 +340,8 @@ private fun LaneRow(
     segments: List<EventSegment>,
     bounds: IntArray,
     density: Density,
-    laneHeight: Dp
+    laneHeight: Dp,
+    eventText: TextUnit
 ) {
     val cellPadPx = remember(density) { with(density) { CellPadding.toPx() }.roundToInt() }
 
@@ -324,7 +362,8 @@ private fun LaneRow(
                     .offset { IntOffset(leftPx, 0) }
                     .width(widthDp)
                     .fillMaxHeight(),
-                segment = segment
+                segment = segment,
+                eventText = eventText
             )
         }
     }
@@ -338,7 +377,8 @@ private fun LaneRow(
 @Composable
 private fun EventBar(
     modifier: Modifier,
-    segment: EventSegment
+    segment: EventSegment,
+    eventText: TextUnit
 ) {
     val startRadius = if (segment.continuesBefore) 0.dp else EventBarShapeRadius
     val endRadius = if (segment.continuesAfter) 0.dp else EventBarShapeRadius
@@ -363,8 +403,8 @@ private fun EventBar(
                 .padding(horizontal = 4.dp),
             text = segment.event.name,
             color = segment.event.effectiveTextColor,
-            fontSize = LocalCalendarScale.current.eventText,
-            lineHeight = LocalCalendarScale.current.eventText,
+            fontSize = eventText,
+            lineHeight = eventText,
             maxLines = 1,
             softWrap = false,
             overflow = TextOverflow.Ellipsis
@@ -382,6 +422,7 @@ private fun OverflowRow(
     bounds: IntArray,
     density: Density,
     laneHeight: Dp,
+    overflowText: TextUnit,
     calendarStyle: CalendarStyle
 ) {
     Box(
@@ -404,8 +445,8 @@ private fun OverflowRow(
                     Text(
                         text = "+$count",
                         color = calendarStyle.dayItemTextColor,
-                        fontSize = LocalCalendarScale.current.overflowText,
-                        lineHeight = LocalCalendarScale.current.overflowText,
+                        fontSize = overflowText,
+                        lineHeight = overflowText,
                         maxLines = 1,
                         overflow = TextOverflow.Clip
                     )
