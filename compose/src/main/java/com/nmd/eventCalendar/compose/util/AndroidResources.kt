@@ -3,8 +3,8 @@ package com.nmd.eventCalendar.compose.util
 import android.text.format.DateFormat
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.intl.Locale
 import com.nmd.eventcalendar.compose.R
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
@@ -43,7 +43,8 @@ internal fun allDayLabel(): String = stringResource(R.string.all_day_label)
  */
 @Composable
 internal fun shortDateLabel(date: LocalDate): String {
-    val languageTag = Locale.current.toLanguageTag()
+    // Read from the composition, so a change of the app's language updates the label.
+    val languageTag = LocalLocale.current.toLanguageTag()
     val format = remember(languageTag) {
         val locale = java.util.Locale.forLanguageTag(languageTag)
         SimpleDateFormat(DateFormat.getBestDateTimePattern(locale, "dM"), locale)
