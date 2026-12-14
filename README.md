@@ -14,15 +14,15 @@ A powerful and highly customizable **Event Calendar Library** for Android. Wheth
 ## 📸 Screenshots
 
 <p align="center">
-  <img src="images/Screenshot_compose.png" height="500px"> &nbsp;&nbsp;&nbsp;&nbsp;
-  <img src="images/Screenshot_xml.png" height="500px">
+  <img src="images/Screenshot_compose.png" alt="Month view of the Compose calendar on a phone" height="500"> &nbsp;&nbsp;&nbsp;&nbsp;
+  <img src="images/Screenshot_xml.png" alt="Month view of the XML calendar on a phone" height="500">
 </p>
 <p align="center">
   <i>Left: Jetpack Compose Module | Right: XML / View System Module</i>
 </p>
 <p align="center">
-  <img src="images/Screenshot_compose_tablet.png" height="300px"> &nbsp;&nbsp;
-  <img src="images/Screenshot_compose_foldable.png" height="300px">
+  <img src="images/Screenshot_compose_tablet.png" alt="Compose calendar on a tablet in landscape" height="300"> &nbsp;&nbsp;
+  <img src="images/Screenshot_compose_foldable.png" alt="Compose calendar on an unfolded foldable" height="300">
 </p>
 <p align="center">
   <i>Compose on a tablet (landscape) and an unfolded foldable</i>

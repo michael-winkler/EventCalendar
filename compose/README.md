@@ -9,11 +9,11 @@ horizontal paging.
 ## 📸 Screenshots
 
 <p align="center">
-  <img src="../images/Screenshot_compose.png" height="500px">
+  <img src="../images/Screenshot_compose.png" alt="Month view of the Compose calendar on a phone" height="500">
 </p>
 <p align="center">
-  <img src="../images/Screenshot_compose_tablet.png" height="320px"> &nbsp;&nbsp;
-  <img src="../images/Screenshot_compose_foldable.png" height="320px">
+  <img src="../images/Screenshot_compose_tablet.png" alt="Compose calendar on a tablet in landscape" height="320"> &nbsp;&nbsp;
+  <img src="../images/Screenshot_compose_foldable.png" alt="Compose calendar on an unfolded foldable" height="320">
 </p>
 <p align="center">
   <i>Phone, tablet (landscape) and unfolded foldable</i>

@@ -15,7 +15,7 @@ support, Material 3 design, and smooth navigation.
 ## 📸 Screenshot
 
 <p align="center">
-  <img src="../images/Screenshot_xml.png" height="500px">
+  <img src="../images/Screenshot_xml.png" alt="Month view of the XML calendar on a phone" height="500">
 </p>
 
 ---
