@@ -164,7 +164,7 @@ internal class InfiniteAdapter(
             val isPortrait = (root.tag?.toString()?.toIntOrNull() ?: 0) == 0
 
             if (isPortrait) {
-                portaitHelper(binding = binding, bottom = insets.bottom)
+                portraitHelper(binding = binding, bottom = insets.bottom)
             } else {
                 landscapeHelper(
                     binding = binding,
@@ -175,7 +175,7 @@ internal class InfiniteAdapter(
             }
         }
 
-    private fun portaitHelper(binding: EcvEventCalendarViewBinding, bottom: Int) =
+    private fun portraitHelper(binding: EcvEventCalendarViewBinding, bottom: Int) =
         with(binding) {
             eventCalendarViewRow6.eventCalendarViewCalendarWeek.root.updatePadding(
                 bottom = bottom
@@ -305,7 +305,7 @@ internal class InfiniteAdapter(
         styleTextViews(
             days = month.getDaysOfMonthAndGivenYear(
                 year = year,
-                weekStartDay = eventCalendarView._weekStartDay
+                weekStartDay = eventCalendarView.weekStartDayValue
             ),
             circleBindingList = holder.ecvTextviewCircleBindings(),
             cwBindingList = holder.ecvTextviewCwBinding()
@@ -323,14 +323,14 @@ internal class InfiniteAdapter(
         headerViews.forEachIndexed { index, textView ->
             textView.text = root.context.getDayName(
                 day = index + 1,
-                weekStartDay = eventCalendarView._weekStartDay
+                weekStartDay = eventCalendarView.weekStartDayValue
             )
         }
 
         val calendar = Calendar.getInstance()
         if (holder.yearAdapterViewHolder == year && calendar.get(Calendar.MONTH) == month) {
             val today = calendar.get(Calendar.DAY_OF_WEEK)
-            val weekStartDay = eventCalendarView._weekStartDay
+            val weekStartDay = eventCalendarView.weekStartDayValue
 
             val headerIndex = (today - weekStartDay + 7) % 7
 
@@ -381,7 +381,8 @@ internal class InfiniteAdapter(
         circleBindingList: List<EcvTextviewCircleBinding>,
         cwBindingList: List<EcvTextviewCwBinding>
     ) {
-        for ((index, day) in days.withIndex()) {
+        for (index in days.indices) {
+            val day = days[index]
             val dayItemLayout = circleBindingList[index]
 
             with(dayItemLayout.eventCalendarViewDayLinearLayoutCompat) {

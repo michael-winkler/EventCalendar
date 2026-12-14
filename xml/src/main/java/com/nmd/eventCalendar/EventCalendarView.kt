@@ -104,7 +104,7 @@ class EventCalendarView @JvmOverloads constructor(
     internal var eventArrayList: ArrayList<Event> = ArrayList()
     private var _disallowIntercept = false
 
-    // For xml layout
+    // For XML layout
     internal var headerVisible = true
     internal var isCalendarWeekVisible = false
 
@@ -138,7 +138,7 @@ class EventCalendarView @JvmOverloads constructor(
         ContextCompat.getColor(getContext(), R.color.ecv_expressive_day_background_color)
 
     // Week start day
-    internal var _weekStartDay: Int = Calendar.MONDAY
+    internal var weekStartDayValue: Int = Calendar.MONDAY
 
     init {
         getContext().withStyledAttributes(attrs, R.styleable.EventCalendarView) {
@@ -194,7 +194,7 @@ class EventCalendarView @JvmOverloads constructor(
                 (R.styleable.EventCalendarView_ecv_expressive_day_background_tint_color),
                 expressiveDayBackgroundTintColor
             )
-            _weekStartDay = getInt(
+            weekStartDayValue = getInt(
                 R.styleable.EventCalendarView_ecv_week_start_day,
                 Calendar.MONDAY
             )
@@ -271,7 +271,7 @@ class EventCalendarView @JvmOverloads constructor(
      * ```
      * val data: @RawValue Any? = null,
      * ```
-     * your custom model but make sure you declare it as [kotlinx.parcelize.Parcelize].
+     * your custom model but make sure you annotate it with `@Parcelize`.
      *
      * If you do not want to use a model you can also use [String] or [Int] or any else you want as data.
      *
@@ -421,7 +421,7 @@ class EventCalendarView @JvmOverloads constructor(
     /**
      * @return The current start month
      */
-    @Suppress("MemberVisibilityCanBePrivate")
+    @Suppress("unused") // Public API for library users.
     val startMonth: Int
         get() {
             return sMonth
@@ -430,7 +430,7 @@ class EventCalendarView @JvmOverloads constructor(
     /**
      * @return The current start year
      */
-    @Suppress("MemberVisibilityCanBePrivate")
+    @Suppress("unused") // Public API for library users.
     val startYear: Int
         get() {
             return sYear
@@ -439,7 +439,7 @@ class EventCalendarView @JvmOverloads constructor(
     /**
      * @return The current end month
      */
-    @Suppress("MemberVisibilityCanBePrivate")
+    @Suppress("unused") // Public API for library users.
     val endMonth: Int
         get() {
             return eMonth
@@ -448,15 +448,15 @@ class EventCalendarView @JvmOverloads constructor(
     /**
      * @return The current end year
      */
-    @Suppress("MemberVisibilityCanBePrivate")
+    @Suppress("unused") // Public API for library users.
     val endYear: Int
         get() {
             return eYear
         }
 
     /**
-     * Set this to `true` if you want the [EventCalendarView] to handle scroll events instead of the [ViewPager2].
-     * When this is enabled, the [EventCalendarView] will consume the scroll events, preventing them from being intercepted by the [ViewPager2].
+     * Set this to `true` if you want the [EventCalendarView] to handle scroll events instead of the [androidx.viewpager2.widget.ViewPager2].
+     * When this is enabled, the [EventCalendarView] will consume the scroll events, preventing them from being intercepted by the [androidx.viewpager2.widget.ViewPager2].
      *
      * Example usage in XML:
      * ```
@@ -524,9 +524,9 @@ class EventCalendarView @JvmOverloads constructor(
      * ```
      */
     var weekStartDay: Int
-        get() = _weekStartDay
+        get() = weekStartDayValue
         set(value) {
-            _weekStartDay = value
+            weekStartDayValue = value
             updateRecyclerView(dateRangeChanged = false, scrollToLastIfOutOfRange = false)
         }
 
@@ -540,7 +540,7 @@ class EventCalendarView @JvmOverloads constructor(
      * Request all parents to relinquish the touch events
      */
     override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
-        parent.requestDisallowInterceptTouchEvent(/* p0 = */ disallowIntercept)
+        parent.requestDisallowInterceptTouchEvent(disallowIntercept)
         return super.dispatchTouchEvent(ev)
     }
 

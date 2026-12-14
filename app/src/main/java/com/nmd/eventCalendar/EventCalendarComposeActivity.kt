@@ -90,11 +90,7 @@ fun Screen(
     val initialSeed = rememberSaveable { System.currentTimeMillis() }
     // Generated once per seed, not on every recomposition of this screen.
     val initialEvents = remember(initialSeed) {
-        shuffleEventsForCurrentYear(
-            templates = eventTemplates,
-            eventCount = 250,
-            seed = initialSeed
-        )
+        shuffleEventsForCurrentYear(seed = initialSeed)
     }
     val calendarEventsStore = rememberCalendarEventsStore(initialEvents = initialEvents, key = "sample")
 
@@ -168,10 +164,7 @@ fun Screen(
     val onShuffleEvents: () -> Unit = remember(calendarEventsStore) {
         {
             calendarEventsStore.setEvents(
-                shuffleEventsForCurrentYear(
-                    templates = eventTemplates,
-                    eventCount = 250
-                )
+                shuffleEventsForCurrentYear()
             )
         }
     }
@@ -420,12 +413,10 @@ private fun CurrentWeekSheetContent(
     }
 }
 
-private fun shuffleEventsForCurrentYear(
-    templates: List<Pair<String, Color>>,
-    eventCount: Int = 250,
-    seed: Long = System.currentTimeMillis()
-): List<Event> {
-    if (templates.isEmpty() || eventCount <= 0) return emptyList()
+private const val SampleEventCount = 250
+
+private fun shuffleEventsForCurrentYear(seed: Long = System.currentTimeMillis()): List<Event> {
+    val templates = eventTemplates
 
     val today = Clock.System.todayIn(TimeZone.currentSystemDefault())
     val year = today.year
@@ -457,8 +448,10 @@ private fun shuffleEventsForCurrentYear(
             )
         )
 
-        repeat(eventCount) {
-            val (name, shape) = templates[rnd.nextInt(templates.size)]
+        repeat(SampleEventCount) {
+            val template = templates[rnd.nextInt(templates.size)]
+            val name = template.first
+            val shape = template.second
             // Use daysInYear to generate a random date within the current year
             val date = start.plus(rnd.nextInt(daysInYear), kotlinx.datetime.DateTimeUnit.DAY)
 

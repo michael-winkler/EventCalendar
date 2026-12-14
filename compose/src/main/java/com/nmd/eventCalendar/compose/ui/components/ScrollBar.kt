@@ -19,6 +19,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
+import kotlin.time.Duration.Companion.milliseconds
 
 /**
  * A scroll bar at the trailing edge while [state] scrolls (mouse wheel, trackpad, a finger or the
@@ -29,7 +30,7 @@ import kotlinx.coroutines.launch
 internal fun Modifier.scrollBar(state: ScrollableState): Modifier = this then ScrollBarElement(state)
 
 /** How long the bar stays after the scrolling stops, in milliseconds. */
-private const val LingerMillis = 800L
+private val lingerDuration = 800.milliseconds
 private const val FadeMillis = 300
 
 private val BarWidth = 6.dp
@@ -71,7 +72,7 @@ private class ScrollBarNode(private var state: ScrollableState) : Modifier.Node(
                 if (scrolling) {
                     alpha.snapTo(1f)
                 } else {
-                    delay(LingerMillis)
+                    delay(lingerDuration)
                     alpha.animateTo(0f, tween(FadeMillis))
                 }
             }

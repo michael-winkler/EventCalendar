@@ -2,7 +2,6 @@ package com.nmd.eventCalendar.baselineprofile
 
 import androidx.benchmark.macro.MacrobenchmarkScope
 import androidx.test.uiautomator.By
-import androidx.test.uiautomator.Direction
 import androidx.test.uiautomator.Until
 import java.util.regex.Pattern
 

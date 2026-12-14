@@ -98,7 +98,7 @@ data class Event @JvmOverloads constructor(
     /**
      * Returns whether this event covers the given [day] (inclusive on both ends).
      */
-    fun occursOn(day: LocalDate): Boolean = day >= date && day <= lastDate
+    fun occursOn(day: LocalDate): Boolean = day in date..lastDate
 
     /**
      * The text color that should actually be used by the UI.

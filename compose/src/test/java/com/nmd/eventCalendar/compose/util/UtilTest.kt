@@ -118,7 +118,7 @@ class UtilTest {
                 assertEquals(42, days.size)
                 assertEquals(weekStart, days.first().date.dayOfWeek)
                 // consecutive and containing every day of the month, flagged as current month
-                days.zipWithNext().forEach { (a, b) -> assertEquals(a.date.plus(1, DateTimeUnit.DAY), b.date) }
+                days.zipWithNext { a, b -> assertEquals(a.date.plus(1, DateTimeUnit.DAY), b.date) }
                 val inMonth = days.filter { it.isCurrentMonth }
                 assertEquals(ym.atDay(1), inMonth.first().date)
                 assertEquals(inMonth.size, inMonth.map { it.date }.toSet().size)
@@ -138,11 +138,11 @@ class UtilTest {
 
     @Test
     fun segmentsSplitAMultiDayEventAtWeekBoundaries() {
-        val event = com.nmd.eventCalendar.compose.model.Event(
+        val event = Event(
             date = LocalDate(2026, 10, 9), // Fri
             name = "Reise",
-            shapeColor = androidx.compose.ui.graphics.Color.Blue,
-            textColor = androidx.compose.ui.graphics.Color.White,
+            shapeColor = Color.Blue,
+            textColor = Color.White,
             endDate = LocalDate(2026, 10, 14) // Wed
         )
         val week1 = (0 until 7).map { LocalDate(2026, 10, 5).plus(it, DateTimeUnit.DAY) } // Mon 5 .. Sun 11
@@ -162,11 +162,11 @@ class UtilTest {
 
     @Test
     fun overlappingEventsGetDifferentLanesAndLanesAreReused() {
-        fun e(name: String, from: Int, to: Int) = com.nmd.eventCalendar.compose.model.Event(
+        fun e(name: String, from: Int, to: Int) = Event(
             date = LocalDate(2026, 10, from),
             name = name,
-            shapeColor = androidx.compose.ui.graphics.Color.Blue,
-            textColor = androidx.compose.ui.graphics.Color.White,
+            shapeColor = Color.Blue,
+            textColor = Color.White,
             endDate = LocalDate(2026, 10, to)
         )
         val a = e("A", 1, 5)

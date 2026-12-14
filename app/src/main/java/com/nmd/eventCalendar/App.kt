@@ -17,7 +17,6 @@ class App : Application() {
         /*
         Keep if needed in future
          */
-        @Suppress("unused")
         fun Int.getDimensInt(): Int {
             return appResources?.getDimensionPixelSize(this) ?: 0
         }

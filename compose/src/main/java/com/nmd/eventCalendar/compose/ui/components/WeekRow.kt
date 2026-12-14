@@ -41,7 +41,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.nmd.eventCalendar.compose.model.CalendarDay
 import com.nmd.eventCalendar.compose.model.DayCornerPosition
 import com.nmd.eventCalendar.compose.model.YearMonth
@@ -460,9 +459,15 @@ private fun OverflowRow(
  * Determines the corner rounding position of a day cell based on its position in the month grid.
  */
 internal fun dayCornerFor(row: Int, col: Int, lastRow: Int): DayCornerPosition = when (row) {
-    0 if col == 0 -> DayCornerPosition.TopLeft
-    0 if col == 6 -> DayCornerPosition.TopRight
-    lastRow if col == 0 -> DayCornerPosition.BottomLeft
-    lastRow if col == 6 -> DayCornerPosition.BottomRight
+    0 -> when (col) {
+        0 -> DayCornerPosition.TopLeft
+        6 -> DayCornerPosition.TopRight
+        else -> DayCornerPosition.Default
+    }
+    lastRow -> when (col) {
+        0 -> DayCornerPosition.BottomLeft
+        6 -> DayCornerPosition.BottomRight
+        else -> DayCornerPosition.Default
+    }
     else -> DayCornerPosition.Default
 }

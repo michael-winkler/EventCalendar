@@ -75,7 +75,7 @@ internal const val HingeTopTestTag = "EventCalendar.HingeTop"
  * @param yearMonth The month to display.
  * @param calendarOptions Calendar configuration options (week start, week numbers visibility, single week mode, etc.).
  * @param calendarStyle Styling configuration (colors, typography sizes, etc.).
- * @param events All events of the calendar, in display order (see [CalendarEventsStore.eventsFlow]).
+ * @param events All events of the calendar, in display order (see [com.nmd.eventCalendar.compose.ui.events.CalendarEventsStore.eventsFlow]).
  * @param onDaySelected Callback invoked when a day is tapped.
  * @param phoneLandscape If true, uses a fixed row height optimized for phone landscape layouts.
  */

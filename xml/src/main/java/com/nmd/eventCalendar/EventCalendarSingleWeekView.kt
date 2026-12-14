@@ -66,7 +66,6 @@ import java.util.Calendar
     "The XML/View module is deprecated and no longer developed. Migrate to the Jetpack Compose " +
         "module (com.github.michael-winkler.EventCalendar:compose)."
 )
-@Suppress("unused")
 class EventCalendarSingleWeekView @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
@@ -77,7 +76,7 @@ class EventCalendarSingleWeekView @JvmOverloads constructor(
     private var clickListener: EventCalendarDayClickListener? = null
     private var eventArrayList: ArrayList<Event> = ArrayList()
 
-    // For xml layout
+    // For XML layout
     internal var headerVisible = true
     private var isCalendarWeekVisible = false
 
@@ -113,7 +112,7 @@ class EventCalendarSingleWeekView @JvmOverloads constructor(
         LinearLayoutCompat.SHOW_DIVIDER_BEGINNING or LinearLayoutCompat.SHOW_DIVIDER_MIDDLE or LinearLayoutCompat.SHOW_DIVIDER_END
 
     // Week start day
-    internal var _weekStartDay: Int = Calendar.MONDAY
+    internal var weekStartDayValue: Int = Calendar.MONDAY
 
     init {
         getContext().withStyledAttributes(attrs, R.styleable.EventCalendarSingleWeekView) {
@@ -173,7 +172,7 @@ class EventCalendarSingleWeekView @JvmOverloads constructor(
                 (R.styleable.EventCalendarSingleWeekView_ecv_expressive_day_background_tint_color),
                 expressiveDayBackgroundTintColor
             )
-            _weekStartDay = getInt(
+            weekStartDayValue = getInt(
                 R.styleable.EventCalendarSingleWeekView_ecv_week_start_day,
                 Calendar.MONDAY
             )
@@ -181,8 +180,8 @@ class EventCalendarSingleWeekView @JvmOverloads constructor(
 
         addView(binding.root)
 
-        // We want a initial calendar week ui. That is the reason why we update the layout.
-        // Without the call we see a empty view.
+        // We want an initial calendar week ui. That is the reason why we update the layout.
+        // Without the call we see an empty view.
         post {
             monthYearText()
             expressiveUi()
@@ -231,18 +230,18 @@ class EventCalendarSingleWeekView @JvmOverloads constructor(
      * If there are more events on a single day than can be displayed, the last fully visible item
      * will be replaced by a count indicator (e.g., "+2"). This behavior can be disabled in XML:
      * ```xml
-     * app:ecv_count_visible="false"
+     * <com.nmd.eventCalendar.EventCalendarSingleWeekView app:ecv_count_visible="false" />
      * ```
      *
      * The text color for events is automatically adjusted (light or dark) based on the
      * "backgroundHexColor" to ensure readability. This can be disabled in XML:
      * ```xml
-     * app:ecv_event_item_automatic_text_color="false"
+     * <com.nmd.eventCalendar.EventCalendarSingleWeekView app:ecv_event_item_automatic_text_color="false" />
      * ```
      *
      * If disabled, you can set a fixed text color:
      * ```xml
-     * app:ecv_event_item_text_color="@android:color/white"
+     * <com.nmd.eventCalendar.EventCalendarSingleWeekView app:ecv_event_item_text_color="@android:color/white" />
      * ```
      *
      * @return The current list of events.
@@ -259,7 +258,7 @@ class EventCalendarSingleWeekView @JvmOverloads constructor(
     /**
      * Set this to true if you want to display the calendar week on each week row.
      *
-     * You can also set this value inside your xml layout:
+     * You can also set this value inside your XML layout:
      * ```
      * app:ecv_calendar_week_visible="true"
      * ```
@@ -312,9 +311,9 @@ class EventCalendarSingleWeekView @JvmOverloads constructor(
      * ```
      */
     var weekStartDay: Int
-        get() = _weekStartDay
+        get() = weekStartDayValue
         set(value) {
-            _weekStartDay = value
+            weekStartDayValue = value
             updateWeekNumberView()
             updateCalendarWeekVisibility()
             updateLayout(shouldStyleCurrentDayHeader = true)
@@ -385,7 +384,7 @@ class EventCalendarSingleWeekView @JvmOverloads constructor(
         headerViews.forEachIndexed { index, textView ->
             textView.text = root.context.getDayName(
                 day = index + 1,
-                weekStartDay = _weekStartDay
+                weekStartDay = weekStartDayValue
             )
         }
 
@@ -417,7 +416,7 @@ class EventCalendarSingleWeekView @JvmOverloads constructor(
      */
     @RestrictTo(RestrictTo.Scope.LIBRARY_GROUP)
     private fun styleTextViews() {
-        val currentWeekDays = getDaysForCurrentWeek(weekStartDay = _weekStartDay)
+        val currentWeekDays = getDaysForCurrentWeek(weekStartDay = weekStartDayValue)
         val eventsList = ArrayList(eventArrayList.filter { event ->
             currentWeekDays.any { it.date == event.date }
         })
@@ -571,7 +570,7 @@ class EventCalendarSingleWeekView @JvmOverloads constructor(
     @RestrictTo(RestrictTo.Scope.LIBRARY_GROUP)
     private fun styleHeaderCurrentWeekDay() = with(binding) {
         val today = Calendar.getInstance().get(Calendar.DAY_OF_WEEK)
-        val headerIndex = (today - _weekStartDay + 7) % 7
+        val headerIndex = (today - weekStartDayValue + 7) % 7
 
         val headerViews = listOf(
             eventCalendarSingleWeekViewHeaderDay1,

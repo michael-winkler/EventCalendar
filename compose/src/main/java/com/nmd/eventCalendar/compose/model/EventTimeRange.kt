@@ -22,7 +22,6 @@ import kotlinx.serialization.Serializable
  * @property endHour End hour in 24-hour format (0..23 recommended).
  * @property endMinute End minute (0..59 recommended).
  */
-@Suppress("unused")
 @Keep
 @Serializable
 data class EventTimeRange(

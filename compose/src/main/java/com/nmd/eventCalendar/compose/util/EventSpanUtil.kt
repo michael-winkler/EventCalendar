@@ -105,7 +105,7 @@ fun mergeAdjacentEvents(events: List<Event>): List<Event> {
 
     if (mergeable.isEmpty()) return events
 
-    for ((_, group) in mergeable.groupBy { it.typeKey() }) {
+    for (group in mergeable.groupBy { it.typeKey() }.values) {
         val byDate = group.groupBy { it.date }
         val dates = byDate.keys.sorted()
 
@@ -253,12 +253,12 @@ internal fun segmentsForWeek(
 }
 
 /**
- * The events of [events] that overlap the [dayCount] consecutive days starting at [firstDay], plus
- * those events distributed onto each of these days.
+ * The events that overlap a range of consecutive days, plus those events distributed onto each of
+ * these days.
  *
- * @property inRange Events overlapping the range, each once, in the order of [events].
- * @property byDay For every day of the range (index 0 = [firstDay]) the events covering it, in the
- * order of [events].
+ * @property inRange Events overlapping the range, each once, in their original order.
+ * @property byDay For every day of the range (index 0 = the first day) the events covering it, in
+ * their original order.
  */
 internal class EventsInRange(
     val inRange: List<Event>,

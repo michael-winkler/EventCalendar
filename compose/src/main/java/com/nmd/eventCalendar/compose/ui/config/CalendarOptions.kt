@@ -29,7 +29,7 @@ import kotlinx.datetime.LocalDate
  * 1..7). The 7-day view shows the current week aligned to [weekStart]; shorter views start with today.
  * @property mergeAdjacentEvents If true (default), separate single-day, all-day events of the same
  * type (name + colors) on consecutive days are rendered as one continuous multi-day bar in the month
- * view. Timed events and events that already declare an explicit [Event.endDate] are never merged.
+ * view. Timed events and events that already declare an explicit [com.nmd.eventCalendar.compose.model.Event.endDate] are never merged.
  * Set to false to render every event on its own day. See
  * [com.nmd.eventCalendar.compose.util.mergeAdjacentEvents] for the exact rules.
  * @property scrollBarVisible If true, a slim scroll bar shows at the trailing edge while the hours of

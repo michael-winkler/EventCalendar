@@ -1,4 +1,4 @@
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="en">
     <string name="ecv_day_name_kw">Week</string>
     <string name="ecv_day_name_monday">Mon</string>
     <string name="ecv_day_name_tuesday">Tue</string>
