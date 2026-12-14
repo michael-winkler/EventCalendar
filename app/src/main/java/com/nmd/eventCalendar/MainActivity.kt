@@ -83,10 +83,10 @@ class MainActivity : AppCompatActivity() {
 
     private fun initialize() = with(binding) {
         activityMainProgressBar.isVisible = true
-        activityMainEventCalendarView.isVisible = false
+        eventCalendarView.isVisible = false
 
         val year = Calendar.getInstance().get(Calendar.YEAR)
-        activityMainEventCalendarView.setMonthAndYear(
+        eventCalendarView.setMonthAndYear(
             startMonth = 1, startYear = year, endMonth = 12, endYear = year
         )
 
@@ -94,7 +94,7 @@ class MainActivity : AppCompatActivity() {
             startActivity(Intent(this@MainActivity, EventCalendarComposeActivity::class.java))
         }
 
-        var current = activityMainEventCalendarView.weekStartDay
+        var current = eventCalendarView.weekStartDay
         activityMainWeekStartDayImageView.setOnClickListener {
             // Find the current index in the weekDays list
             val currentIndex = weekDays.indexOf(current)
@@ -104,11 +104,11 @@ class MainActivity : AppCompatActivity() {
             current = weekDays[nextIndex]
 
             // Apply the new start day to the calendar view
-            activityMainEventCalendarView.weekStartDay = current
+            eventCalendarView.weekStartDay = current
         }
 
         activityMainCalendarImageView.setOnClickListener {
-            activityMainEventCalendarView.scrollToCurrentMonth(
+            eventCalendarView.scrollToCurrentMonth(
                 smoothScroll = false,
                 scrollToLastIfOutOfRange = true
             )
@@ -116,30 +116,30 @@ class MainActivity : AppCompatActivity() {
 
         activityMainShuffleImageView.setOnClickListener {
             activityMainProgressBar.isVisible = true
-            activityMainEventCalendarView.isVisible = false
+            eventCalendarView.isVisible = false
 
             createRandomEventList(
                 lifecycleCoroutineScope = lifecycleScope,
                 numRandomEvents = 512
             ) {
                 randomEventList = it
-                activityMainEventCalendarView.events = it
-                activityMainEventCalendarView.post {
+                eventCalendarView.events = it
+                eventCalendarView.post {
                     activityMainProgressBar.isVisible = false
-                    activityMainEventCalendarView.isVisible = true
+                    eventCalendarView.isVisible = true
                 }
             }
         }
 
-        activityMainEventCalendarView.addOnDayClickListener(object :
+        eventCalendarView.addOnDayClickListener(object :
             EventCalendarDayClickListener {
             override fun onClick(day: Day) {
                 val eventList =
-                    activityMainEventCalendarView.events.filter { it.date == day.date }
+                    eventCalendarView.events.filter { it.date == day.date }
                 bottomSheet(day, eventList)
             }
         })
-        activityMainEventCalendarView.addOnCalendarScrollListener(object :
+        eventCalendarView.addOnCalendarScrollListener(object :
             EventCalendarScrollListener {
             override fun onScrolled(month: Int, year: Int) {
                 logInfo("Scrolled to: $month $year")
@@ -152,23 +152,23 @@ class MainActivity : AppCompatActivity() {
                 numRandomEvents = 512
             ) {
                 randomEventList = it
-                activityMainEventCalendarView.events = it
-                activityMainEventCalendarView.post {
+                eventCalendarView.events = it
+                eventCalendarView.post {
                     activityMainProgressBar.isVisible = false
-                    activityMainEventCalendarView.isVisible = true
+                    eventCalendarView.isVisible = true
                 }
             }
         } else {
-            activityMainEventCalendarView.events = randomEventList
-            activityMainEventCalendarView.post {
+            eventCalendarView.events = randomEventList
+            eventCalendarView.post {
                 activityMainProgressBar.isVisible = false
-                activityMainEventCalendarView.isVisible = true
+                eventCalendarView.isVisible = true
             }
         }
 
-        activityMainEventCalendarView.post {
+        eventCalendarView.post {
             activityMainFloatingActionButtonExpressiveToggle.setImageResource(
-                if (activityMainEventCalendarView.expressiveUi) {
+                if (eventCalendarView.expressiveUi) {
                     com.nmd.eventCalendarSample.R.drawable.icon_emoticon_cool_outline
                 } else {
                     com.nmd.eventCalendarSample.R.drawable.icon_emoticon_happy_outline
@@ -178,19 +178,19 @@ class MainActivity : AppCompatActivity() {
 
         activityMainFloatingActionButtonExpressiveToggle.setOnClickListener {
             activityMainFloatingActionButtonExpressiveToggle.setImageResource(
-                if (activityMainEventCalendarView.expressiveUi) {
+                if (eventCalendarView.expressiveUi) {
                     com.nmd.eventCalendarSample.R.drawable.icon_emoticon_happy_outline
                 } else {
                     com.nmd.eventCalendarSample.R.drawable.icon_emoticon_cool_outline
                 }
             )
 
-            activityMainEventCalendarView.expressiveUi = !activityMainEventCalendarView.expressiveUi
+            eventCalendarView.expressiveUi = !eventCalendarView.expressiveUi
         }
 
         activityMainFloatingActionButtonCalendarWeekToggle.setOnClickListener {
-            activityMainEventCalendarView.calendarWeekVisible =
-                !activityMainEventCalendarView.calendarWeekVisible
+            eventCalendarView.calendarWeekVisible =
+                !eventCalendarView.calendarWeekVisible
         }
 
         activityMainFloatingActionButtonSingleWeekView.setOnClickListener {
@@ -224,25 +224,25 @@ class MainActivity : AppCompatActivity() {
         with(dialogBinding) {
             val bottomSheetDialog = BottomSheetDialog(this@MainActivity)
 
-            bottomSheetEventCalendarSingleWeekView.weekStartDay =
-                binding.activityMainEventCalendarView.weekStartDay
+            singleWeekView.weekStartDay =
+                binding.eventCalendarView.weekStartDay
 
-            bottomSheetEventCalendarSingleWeekView.expressiveUi =
-                binding.activityMainEventCalendarView.expressiveUi
+            singleWeekView.expressiveUi =
+                binding.eventCalendarView.expressiveUi
 
-            bottomSheetEventCalendarSingleWeekView.calendarWeekVisible =
-                binding.activityMainEventCalendarView.calendarWeekVisible
+            singleWeekView.calendarWeekVisible =
+                binding.eventCalendarView.calendarWeekVisible
 
-            bottomSheetEventCalendarSingleWeekView.events =
-                binding.activityMainEventCalendarView.events
+            singleWeekView.events =
+                binding.eventCalendarView.events
 
-            bottomSheetEventCalendarSingleWeekView.addOnDayClickListener(object :
+            singleWeekView.addOnDayClickListener(object :
                 EventCalendarDayClickListener {
                 override fun onClick(day: Day) {
                     bottomSheetDialog.dismiss()
 
                     val eventList =
-                        binding.activityMainEventCalendarView.events.filter { it.date == day.date }
+                        binding.eventCalendarView.events.filter { it.date == day.date }
                     bottomSheet(day, eventList)
                 }
             })
@@ -401,3 +401,13 @@ class MainActivity : AppCompatActivity() {
     }
 
 }
+
+// The layouts type both calendar views as FrameLayout (tools:viewBindingType), so the generated
+// view bindings do not reference the deprecated :xml views the sample still demonstrates.
+@Suppress("DEPRECATION")
+private val ActivityMainBinding.eventCalendarView: EventCalendarView
+    get() = activityMainEventCalendarView as EventCalendarView
+
+@Suppress("DEPRECATION")
+private val BottomSheetSingleWeekBinding.singleWeekView: EventCalendarSingleWeekView
+    get() = bottomSheetEventCalendarSingleWeekView as EventCalendarSingleWeekView

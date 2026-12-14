@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical">
@@ -37,6 +38,7 @@
         app:ecv_expressive_day_background_tint_color="@color/ecv_expressive_day_background_color"
         app:ecv_expressive_ui="true"
         app:ecv_header_visible="true"
-        app:ecv_week_start_day="monday" />
+        app:ecv_week_start_day="monday"
+        tools:viewBindingType="android.widget.FrameLayout" />
 
 </LinearLayout>
